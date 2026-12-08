@@ -3,6 +3,7 @@ import { ChevronUp } from 'lucide-react';
 
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
+import AboutSection from './components/AboutSection';
 import ExperienceSection from './components/ExperienceSection';
 import PublicationsSection from './components/PublicationsSection';
 import ProjectsSection from './components/ProjectsSection';
@@ -101,6 +102,7 @@ const Portfolio = () => {
                         activeSection={activeSection}
                     />
                     <HeroSection />
+                    <AboutSection />
                     <ExperienceSection />
                     <EducationSection />
                     <PublicationsSection />
