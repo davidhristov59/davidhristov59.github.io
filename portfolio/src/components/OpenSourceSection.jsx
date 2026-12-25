@@ -4,7 +4,7 @@ import { openSourceData } from '../data/portfolioData';
 
 const OpenSourceSection = memo(() => {
     return (
-        <section id="open-source" className="py-20 bg-bg transition-colors duration-200">
+        <section id="open-source" className="py-20 bg-surface transition-colors duration-200">
             <div className="container mx-auto px-4">
                 <h2 className="text-4xl font-bold text-center mb-16 text-ink">
                     Open-Source Contributions<span className="text-accent">.</span>
@@ -13,7 +13,7 @@ const OpenSourceSection = memo(() => {
                     {openSourceData.map((item) => (
                         <div
                             key={`${item.project}-${item.title}`}
-                            className="p-8 bg-surface rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+                            className="p-8 bg-bg rounded-xl shadow-lg"
                         >
                             <div className="flex items-start">
                                 <div className="hidden sm:flex flex-shrink-0 w-12 h-12 bg-accent/10 rounded-full items-center justify-center mr-4">

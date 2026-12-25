@@ -1,129 +1,90 @@
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ChevronUp } from 'lucide-react';
 
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
 import ExperienceSection from './components/ExperienceSection';
-import PublicationsSection from './components/PublicationsSection';
 import ProjectsSection from './components/ProjectsSection';
+import PublicationsSection from './components/PublicationsSection';
 import OpenSourceSection from './components/OpenSourceSection';
 import SkillsSection from './components/SkillsSection';
 import EducationSection from './components/EducationSection';
-import InterestsSection from './components/InterestsSection';
-import CertificationsSection from './components/CertificationsSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
-import LoadingSpinner from './components/LoadingSpinner';
+
+// Browser UI colour per theme (matches --bg in index.css).
+const THEME_COLORS = { light: '#F6F4EF', dark: '#161513' };
 
 const Portfolio = () => {
-    const [isDarkMode, setIsDarkMode] = useState(() => {
-        if (typeof window !== 'undefined') {
-            const savedMode = localStorage.getItem('darkMode');
-            // No saved preference: open in dark mode. An explicit toggle is remembered.
-            return savedMode !== 'false';
-        }
-        return false;
-    });
+    // index.html sets the `dark` class on <html> before first paint (saved choice,
+    // else the system setting), so React starts from whatever is already shown.
+    const [isDarkMode, setIsDarkMode] = useState(() =>
+        document.documentElement.classList.contains('dark')
+    );
     const [showScrollTop, setShowScrollTop] = useState(false);
-    const [, setIsVisible] = useState({});
     const [activeSection, setActiveSection] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
-
-    const handleScroll = useCallback(() => {
-        setShowScrollTop(window.scrollY > 560);
-
-        document.querySelectorAll('[data-animate]').forEach((element) => {
-            const rect = element.getBoundingClientRect();
-            const isElementVisible = rect.top < window.innerHeight - 100;
-            setIsVisible((prev) => ({
-                ...prev,
-                [element.dataset.animate]: isElementVisible,
-            }));
-        });
-
-        const sections = ['experience', 'education', 'publications', 'projects', 'open-source', 'skills', 'interests', 'certifications', 'contact'];
-        let currentSection = '';
-
-        sections.forEach((section) => {
-            const element = document.getElementById(section);
-            if (element) {
-                const rect = element.getBoundingClientRect();
-                if (rect.top <= 150 && rect.bottom >= 150) {
-                    currentSection = section;
-                }
-            }
-        });
-
-        if (window.scrollY < 100) {
-            currentSection = 'home';
-        }
-
-        setActiveSection(currentSection);
-    }, []);
 
     useEffect(() => {
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, [handleScroll]);
+        document.documentElement.classList.toggle('dark', isDarkMode);
+        document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', isDarkMode ? THEME_COLORS.dark : THEME_COLORS.light);
+    }, [isDarkMode]);
 
     const toggleTheme = useCallback(() => {
         setIsDarkMode((prev) => {
-            const newValue = !prev;
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('darkMode', newValue.toString());
-            }
-            return newValue;
+            localStorage.setItem('darkMode', String(!prev));
+            return !prev;
         });
     }, []);
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-        }, 1000);
-        return () => clearTimeout(timer);
+        const onScroll = () => setShowScrollTop(window.scrollY > 560);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    if (isLoading) {
-        return (
-            <div className={isDarkMode ? 'dark' : ''}>
-                <LoadingSpinner />
-            </div>
+    // The active section is the one crossing the middle of the viewport. Every
+    // section is watched, so sections without a nav link (hero, skills, ...)
+    // clear the highlight instead of leaving the previous link lit.
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) setActiveSection(entry.target.id);
+                });
+            },
+            { rootMargin: '-50% 0px -50% 0px' }
         );
-    }
+        document.querySelectorAll('main > section[id]').forEach((section) => observer.observe(section));
+        return () => observer.disconnect();
+    }, []);
 
     return (
-        <div className={isDarkMode ? 'dark' : ''}>
-            <div className="min-h-screen bg-bg text-ink transition-colors duration-200">
-                <Suspense fallback={<LoadingSpinner />}>
-                    <Navbar
-                        isDarkMode={isDarkMode}
-                        toggleTheme={toggleTheme}
-                        activeSection={activeSection}
-                    />
-                    <HeroSection />
-                    <AboutSection />
-                    <ExperienceSection />
-                    <EducationSection />
-                    <PublicationsSection />
-                    <ProjectsSection />
-                    <OpenSourceSection />
-                    <SkillsSection />
-                    <InterestsSection />
-                    <CertificationsSection />
-                    <ContactSection />
-                    <Footer />
-                    {showScrollTop && (
-                        <button
-                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                            className="fixed bottom-8 right-8 p-3 bg-accent text-white rounded-full shadow-lg hover:bg-accent-strong transition-all duration-300 transform hover:scale-110 animate-glow z-50"
-                            aria-label="Scroll to top"
-                        >
-                            <ChevronUp size={24} />
-                        </button>
-                    )}
-                </Suspense>
-            </div>
+        <div className="min-h-screen bg-bg text-ink transition-colors duration-200">
+            <Navbar isDarkMode={isDarkMode} toggleTheme={toggleTheme} activeSection={activeSection} />
+            <main>
+                <HeroSection />
+                <AboutSection />
+                <ExperienceSection />
+                <ProjectsSection />
+                <PublicationsSection />
+                <OpenSourceSection />
+                <SkillsSection />
+                <EducationSection />
+                <ContactSection />
+            </main>
+            <Footer />
+            {showScrollTop && (
+                <button
+                    onClick={() => window.scrollTo({ top: 0 })}
+                    className="fixed bottom-8 right-8 p-3 bg-accent text-white rounded-full shadow-lg hover:bg-accent-strong transition-colors z-50"
+                    aria-label="Scroll to top"
+                >
+                    <ChevronUp size={24} />
+                </button>
+            )}
         </div>
     );
 };

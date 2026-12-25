@@ -3,18 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>David Hristov — Machine Learning &amp; Software Engineer</title>
+    <title>David Hristov — ML Engineer</title>
     <meta
       name="description"
-      content="David Hristov, machine learning and software engineer building ML, NLP and agentic LLM systems. Experience, publications, projects and CV."
+      content="David Hristov, ML engineer building GenAI, NLP and agentic LLM systems. Experience, publications, projects and CV."
     />
     <link rel="canonical" href="https://davidhristov59.github.io/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#161513" />
+    <script>
+      // Set the theme before first paint (no light flash): the saved choice,
+      // otherwise the system setting. Portfolio.jsx keeps it in sync afterwards.
+      (function () {
+        try {
+          var saved = localStorage.getItem('darkMode');
+          var dark = saved === null
+            ? window.matchMedia('(prefers-color-scheme: dark)').matches
+            : saved === 'true';
+          document.documentElement.classList.toggle('dark', dark);
+          document.querySelector('meta[name="theme-color"]').content = dark ? '#161513' : '#F6F4EF';
+        } catch (e) {}
+      })();
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://davidhristov59.github.io/" />
-    <meta property="og:title" content="David Hristov — Machine Learning &amp; Software Engineer" />
+    <meta property="og:title" content="David Hristov — ML Engineer" />
     <meta
       property="og:description"
       content="Machine learning, LLMs and agentic AI systems. Experience, publications, projects and CV."

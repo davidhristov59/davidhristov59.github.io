@@ -1,21 +1,18 @@
 import React, { memo } from 'react';
-import { educationData } from '../data/portfolioData';
+import { Award, Languages } from 'lucide-react';
+import { educationData, certificationsData, languagesData } from '../data/portfolioData';
 
-const TagCloud = ({ coursework }) => {
-    return (
-        <div className="flex flex-wrap gap-3 justify-start mt-4">
-            {coursework.map((course, i) => (
-                <span
-                    key={i}
-                    className="px-4 py-2 bg-accent/10 text-muted rounded-full text-sm font-medium hover:bg-accent hover:text-white transition-all duration-300 transform hover:scale-105"
-                >
-                    {course}
-                </span>
-            ))}
-        </div>
-    );
-};
+const Coursework = ({ courses }) => (
+    <div className="flex flex-wrap gap-2 mt-3">
+        {courses.map((course) => (
+            <span key={course} className="px-3 py-1 bg-accent/10 text-muted rounded-full text-sm font-medium">
+                {course}
+            </span>
+        ))}
+    </div>
+);
 
+// Education, with certifications and languages as a short list underneath.
 const EducationSection = memo(() => {
     return (
         <section id="education" className="py-20 bg-surface transition-colors duration-200">
@@ -24,22 +21,17 @@ const EducationSection = memo(() => {
                     Education<span className="text-accent">.</span>
                 </h2>
                 <div className="max-w-4xl mx-auto space-y-8">
-                    {educationData.map((edu, index) => (
-                        <div
-                            key={index}
-                            className="p-8 bg-bg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                        >
-                            <div className="flex justify-between items-start mb-4">
+                    {educationData.map((edu) => (
+                        <div key={edu.degree} className="p-8 bg-bg rounded-xl shadow-lg">
+                            <div className="flex justify-between items-start gap-4 mb-4">
                                 <div>
                                     <h3 className="text-2xl font-bold text-ink mb-2">{edu.institution}</h3>
-                                    {edu.university && (
-                                        <p className="text-muted mb-2">{edu.university}</p>
-                                    )}
+                                    {edu.university && <p className="text-muted mb-2">{edu.university}</p>}
                                     <p className="text-lg text-accent font-medium mb-1">{edu.degree}</p>
                                     <p className="text-sm text-muted">{edu.location}</p>
                                 </div>
                                 {edu.status && (
-                                    <span className="px-4 py-2 text-sm font-semibold bg-accent/10 text-accent rounded-full">
+                                    <span className="flex-shrink-0 px-4 py-2 text-sm font-semibold bg-accent/10 text-accent rounded-full">
                                         {edu.status}
                                     </span>
                                 )}
@@ -61,12 +53,40 @@ const EducationSection = memo(() => {
                             )}
                             {edu.coursework && (
                                 <div>
-                                    <h4 className="text-lg font-bold mb-3 text-ink">Relevant Coursework</h4>
-                                    <TagCloud coursework={edu.coursework} />
+                                    <h4 className="text-lg font-bold text-ink">Relevant Coursework</h4>
+                                    <Coursework courses={edu.coursework} />
                                 </div>
                             )}
                         </div>
                     ))}
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div className="md:col-span-2 p-8 bg-bg rounded-xl shadow-lg">
+                            <h3 className="flex items-center gap-2 text-lg font-bold text-ink mb-4">
+                                <Award className="w-5 h-5 text-accent" />
+                                Certifications
+                            </h3>
+                            <ul className="list-disc pl-5 space-y-2 text-muted marker:text-accent">
+                                {certificationsData.map((cert) => (
+                                    <li key={cert}>{cert}</li>
+                                ))}
+                            </ul>
+                        </div>
+                        <div className="p-8 bg-bg rounded-xl shadow-lg">
+                            <h3 className="flex items-center gap-2 text-lg font-bold text-ink mb-4">
+                                <Languages className="w-5 h-5 text-accent" />
+                                Languages
+                            </h3>
+                            <ul className="space-y-2">
+                                {languagesData.map((lang) => (
+                                    <li key={lang.name} className="flex justify-between gap-4">
+                                        <span className="text-ink font-medium">{lang.name}</span>
+                                        <span className="text-muted">{lang.level}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

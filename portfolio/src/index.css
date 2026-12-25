@@ -24,7 +24,7 @@
 }
 
 :root {
-    font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.5;
     font-weight: 400;
     color: rgb(var(--ink));
@@ -52,11 +52,6 @@ a:hover {
     color: rgb(var(--accent-strong));
 }
 
-h1 {
-    font-size: 3.2em;
-    line-height: 1.1;
-}
-
 button {
     border-radius: 8px;
     border: 1px solid transparent;
@@ -80,73 +75,22 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
-/* Custom Animations & Styles */
-@layer utilities {
-    .animate-fade-in-up {
-        animation: fade-in-up 0.8s ease-out;
-    }
-
-    .animate-float {
-        animation: float 3s ease-in-out infinite;
-    }
-
-    .animate-glow {
-        animation: glow 2s ease-in-out infinite;
-    }
-
-    .animation-delay-0 { animation-delay: 0s; }
-    .animation-delay-1000 { animation-delay: 1s; }
-    .animation-delay-1500 { animation-delay: 1.5s; }
-    .animation-delay-2000 { animation-delay: 2s; }
-    .animation-delay-3000 { animation-delay: 3s; }
-
-    .hover-lift {
-        transition: all 0.3s ease;
-    }
-    .hover-lift:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-    }
-    .dark .hover-lift:hover {
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-    }
-
-    .shake {
-        animation: shake 0.5s ease-in-out;
-    }
+/* Anchor links land below the fixed navbar, and scroll smoothly. */
+html {
+    scroll-padding-top: 5rem;
+    scroll-behavior: smooth;
 }
 
-@keyframes fade-in-up {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
+/* Respect the system "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-@keyframes glow {
-    0%, 100% {
-        box-shadow: 0 0 5px rgb(var(--accent) / 0.5);
-    }
-    50% {
-        box-shadow: 0 0 20px rgb(var(--accent) / 0.8), 0 0 30px rgb(var(--accent) / 0.6);
-    }
-}
-
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
 }

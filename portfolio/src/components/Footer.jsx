@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Github, Linkedin, Mail } from 'lucide-react';
+import { socialLinks } from '../data/portfolioData';
 
 const Footer = memo(() => {
     return (
@@ -10,13 +11,13 @@ const Footer = memo(() => {
                         David<span className="text-accent">.</span>
                     </div>
                     <div className="flex space-x-6">
-                        <a href="https://github.com/davidhristov59" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
+                        <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-accent transition-colors">
                             <Github size={24} />
                         </a>
-                        <a href="https://www.linkedin.com/in/david-hristov-0985a4176/" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
+                        <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-accent transition-colors">
                             <Linkedin size={24} />
                         </a>
-                        <a href="mailto:davidhristov10@gmail.com" className="hover:text-accent transition-colors">
+                        <a href={`mailto:${socialLinks.email}`} aria-label="Email" className="hover:text-accent transition-colors">
                             <Mail size={24} />
                         </a>
                     </div>

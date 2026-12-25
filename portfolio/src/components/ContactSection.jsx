@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Mail, Linkedin, Github } from 'lucide-react';
+import { socialLinks } from '../data/portfolioData';
 
 const ContactSection = memo(() => {
     return (
@@ -13,18 +14,18 @@ const ContactSection = memo(() => {
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
                     <a
-                        href="mailto:davidhristov10@gmail.com"
+                        href={`mailto:${socialLinks.email}`}
                         className="flex flex-col items-center p-8 bg-surface rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group"
                     >
                         <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                             <Mail className="w-8 h-8 text-white" />
                         </div>
                         <h3 className="font-semibold text-lg mb-2 text-ink">Email</h3>
-                        <p className="text-muted text-center text-sm">davidhristov10@gmail.com</p>
+                        <p className="text-muted text-center text-sm">{socialLinks.email}</p>
                     </a>
 
                     <a
-                        href="https://www.linkedin.com/in/david-hristov-0985a4176"
+                        href={socialLinks.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex flex-col items-center p-8 bg-surface rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group"
@@ -37,7 +38,7 @@ const ContactSection = memo(() => {
                     </a>
 
                     <a
-                        href="https://github.com/davidhristov59"
+                        href={socialLinks.github}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex flex-col items-center p-8 bg-surface rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group"

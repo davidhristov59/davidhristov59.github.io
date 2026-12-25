@@ -1,6 +1,6 @@
 import React, { useState, useEffect, memo, useRef } from 'react';
-import { Mail, ArrowRight, Terminal, Sparkles } from 'lucide-react';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { Mail, ArrowRight, Terminal, FileText, Github, Linkedin } from 'lucide-react';
+import { cvUrl, socialLinks } from '../data/portfolioData';
 
 const ROLES = [
     'Machine Learning',
@@ -13,12 +13,12 @@ const ROLES = [
 // Contents of the about.js card (all taken from the CV).
 const ABOUT = {
     name: 'David Hristov',
-    role: 'ML & Software Engineer',
+    role: 'Junior ML Engineer @ Loka',
     location: 'Skopje, Macedonia',
-    focus: ['LLMs & Multi-Agent Systems', 'RAG & Evaluation', 'Knowledge Graphs', 'MLOps'],
-    experience: ['ML Intern @ Loka', 'SWE Intern @ Inteligenta'],
+    focus: ['LLMs & Multi-Agent Systems', 'RAG & Evaluation', 'LLM Fine-Tuning', 'MLOps'],
+    experience: ['Junior ML Engineer @ Loka', 'ML Intern @ Loka', 'SWE Intern @ Inteligenta'],
     education: ['MSc in Data Science @ FCSE (ongoing)', 'BSc in CS & Engineering @ FCSE'],
-    publications: 2,
+    research: ['VisualKGQA @ CIIT 2026 (IEEE Xplore)', '2 papers under review'],
 };
 
 const CodeValue = ({ value }) =>
@@ -52,25 +52,11 @@ const CodeEntry = ({ name, value }) => (
 );
 
 const HeroSection = memo(() => {
-    const [displayText, setDisplayText] = useState('');
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [roleIndex, setRoleIndex] = useState(0);
     const [roleText, setRoleText] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
     const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
     const heroRef = useRef(null);
-    const fullText = "David Hristov";
-
-    // Name typewriter
-    useEffect(() => {
-        if (currentIndex < fullText.length) {
-            const timeout = setTimeout(() => {
-                setDisplayText(prev => prev + fullText[currentIndex]);
-                setCurrentIndex(prev => prev + 1);
-            }, 80);
-            return () => clearTimeout(timeout);
-        }
-    }, [currentIndex]);
 
     // Role rotator
     useEffect(() => {
@@ -97,8 +83,9 @@ const HeroSection = memo(() => {
         return () => clearTimeout(timeout);
     }, [roleText, isDeleting, roleIndex]);
 
-    // Subtle mouse parallax
+    // Subtle mouse parallax (off when the system asks for reduced motion)
     useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const handleMouseMove = (e) => {
             if (heroRef.current) {
                 const rect = heroRef.current.getBoundingClientRect();
@@ -200,11 +187,10 @@ const HeroSection = memo(() => {
                         {/* Name */}
                         <div>
                             <p className="text-base md:text-lg font-medium text-muted mb-2 tracking-wide uppercase">
-                                Machine Learning &amp; Software Engineer
+                                Machine Learning Engineer
                             </p>
                             <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] tracking-tight">
-                                <span className="hero-name">{displayText}</span>
-                                <span className="cursor-blink text-accent font-light">|</span>
+                                <span className="hero-name">David Hristov</span>
                             </h1>
                             <div className="accent-line h-1 w-24 rounded-full mt-5" />
                         </div>
@@ -214,7 +200,8 @@ const HeroSection = memo(() => {
                             <Terminal className="w-5 h-5 text-muted flex-shrink-0" />
                             <p className="text-lg md:text-xl font-mono text-muted">
                                 Focused on{' '}
-                                <span className="text-accent font-semibold">
+                                <span className="sr-only">{ROLES.join(', ')}</span>
+                                <span aria-hidden="true" className="text-accent font-semibold">
                                     {roleText}
                                     <span className="cursor-blink">_</span>
                                 </span>
@@ -249,30 +236,40 @@ const HeroSection = memo(() => {
                                 <Mail className="w-4.5 h-4.5" />
                                 Get In Touch
                             </a>
+
+                            <a
+                                href={cvUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl border-2 border-line text-ink hover:border-accent hover:text-accent transition-all duration-300 transform hover:scale-[1.03] font-semibold text-base bg-surface/50 backdrop-blur-sm"
+                            >
+                                <FileText className="w-4.5 h-4.5" />
+                                CV
+                            </a>
                         </div>
 
                         {/* Social links */}
                         <div className="flex items-center gap-5 pt-2">
                             <a
-                                href="https://github.com/davidhristov59"
+                                href={socialLinks.github}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-muted hover:text-ink transition-colors duration-200"
                                 aria-label="GitHub"
                             >
-                                <FaGithub size={22} />
+                                <Github size={22} />
                             </a>
                             <a
-                                href="https://www.linkedin.com/in/david-hristov-0985a4176"
+                                href={socialLinks.linkedin}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-muted hover:text-accent transition-colors duration-200"
                                 aria-label="LinkedIn"
                             >
-                                <FaLinkedin size={22} />
+                                <Linkedin size={22} />
                             </a>
                             <a
-                                href="mailto:davidhristov10@gmail.com"
+                                href={`mailto:${socialLinks.email}`}
                                 className="text-muted hover:text-accent transition-colors duration-200"
                                 aria-label="Email"
                             >
@@ -326,7 +323,7 @@ const HeroSection = memo(() => {
 
             {/* Bottom scroll indicator */}
             <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
-                <a href="#experience" className="group flex flex-col items-center gap-2 text-muted hover:text-accent transition-colors duration-300">
+                <a href="#about" className="group flex flex-col items-center gap-2 text-muted hover:text-accent transition-colors duration-300">
                     <span className="text-xs font-medium tracking-widest uppercase opacity-60 group-hover:opacity-100 transition-opacity">
                         Explore
                     </span>

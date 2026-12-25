@@ -1,118 +1,126 @@
-import React, { memo, useState, useMemo, useRef, useEffect } from 'react';
-import { ExternalLink, X } from 'lucide-react';
-import { projectsData } from '../data/portfolioData';
+import React, { memo, useState, useRef, useEffect } from 'react';
+import { ArrowRight, ExternalLink, Github, X } from 'lucide-react';
+import { projectsData, projectGroups } from '../data/portfolioData';
 
-// Tags shown on a card; the rest appear as "+N" (the popup shows all of them).
-const MAX_TAGS = 5;
+// Tags shown on a featured card; the rest appear as "+N" (the popup shows all of them).
+const MAX_TAGS = 4;
 
-// Screenshots are kept in the data. Cards hide them for now; the popup shows them.
-// Set either flag to change that.
-const SHOW_CARD_IMAGES = false;
-const SHOW_POPUP_IMAGES = true;
+const featuredProjects = projectsData.filter((p) => p.featured);
+const groupedProjects = projectGroups.map((group) => ({
+    group,
+    projects: projectsData.filter((p) => !p.featured && p.group === group),
+}));
 
 const Tag = ({ children }) => (
-    <span className="px-3 py-1 text-xs font-medium bg-line text-muted rounded-full">
+    <span className="px-2.5 py-0.5 text-xs font-medium bg-line text-muted rounded-full">
         {children}
     </span>
 );
 
-const ProjectLinks = ({ project }) => {
+const Badge = ({ children }) => (
+    <span className="inline-block px-2.5 py-0.5 text-xs font-semibold bg-accent/10 text-accent rounded-full">
+        {children}
+    </span>
+);
+
+// GitHub and live-site links. `relative z-10` keeps them clickable above a card's
+// full-size click area.
+const ProjectLinks = ({ project, className = '' }) => {
     if (!project.link && !project.website) return null;
+    const linkClass =
+        'relative z-10 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-accent transition-colors';
     return (
-        <div className="flex items-center gap-6">
+        <div className={`flex items-center gap-4 ${className}`}>
             {project.link && (
-                <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-sm text-accent hover:text-accent-strong font-medium transition-colors"
-                >
-                    <span className="mr-2">View on GitHub</span>
-                    <ExternalLink className="w-4 h-4" />
+                <a href={project.link} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <Github className="w-4 h-4" />
+                    Code
                 </a>
             )}
             {project.website && (
-                <a
-                    href={project.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-sm text-accent hover:text-accent-strong font-medium transition-colors"
-                >
-                    <span className="mr-2">Visit Website</span>
+                <a href={project.website} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     <ExternalLink className="w-4 h-4" />
+                    Live
                 </a>
             )}
         </div>
     );
 };
 
-const ProjectCard = ({ project, onOpen }) => {
+// A featured project. The whole card opens the details popup: the title button's
+// ::after covers the card, and the links sit above it.
+const FeaturedCard = ({ project, onOpen }) => {
     const tags = project.tags ?? [];
     const hiddenTagCount = Math.max(0, tags.length - MAX_TAGS);
 
     return (
-        <div className="group overflow-hidden rounded-2xl bg-bg shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full">
-            {SHOW_CARD_IMAGES && project.image && (
-                <div className="relative h-48 overflow-hidden flex-shrink-0">
-                    <img
-                        src={project.image}
-                        srcSet={project.imageSrcSet}
-                        sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"
-                        alt={project.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+        <article className="group relative flex flex-col h-full p-6 rounded-2xl bg-bg ring-1 ring-line hover:ring-accent/60 hover:shadow-xl transition-all duration-200">
+            {project.badge && (
+                <div className="mb-3">
+                    <Badge>{project.badge}</Badge>
                 </div>
             )}
 
-            <div className="p-6 flex flex-col flex-grow">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                    <h3
-                        title={project.title}
-                        className="text-lg font-bold text-ink line-clamp-2 group-hover:text-accent dark:group-hover:text-accent transition-colors"
-                    >
-                        {project.title}
-                    </h3>
-                    {project.status && (
-                        <span className="flex-shrink-0 px-3 py-1 text-xs font-semibold bg-accent/10 text-accent rounded-full">
-                            {project.status}
-                        </span>
-                    )}
-                </div>
-
-                <p className="text-sm text-muted leading-relaxed line-clamp-2">
-                    {project.description}
-                </p>
-
+            <h3 className="text-lg font-bold leading-snug text-ink">
                 <button
                     type="button"
                     onClick={() => onOpen(project)}
                     aria-haspopup="dialog"
-                    className="self-start mt-1 p-0 text-sm font-medium text-accent hover:text-accent-strong bg-transparent border-0 rounded-none"
+                    className="text-left p-0 bg-transparent border-0 rounded-none font-bold text-inherit group-hover:text-accent transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-['']"
                 >
-                    Read more
+                    {project.title}
                 </button>
+            </h3>
 
-                <div className="flex flex-wrap gap-2 mt-4 mb-6">
-                    {tags.slice(0, MAX_TAGS).map((tag) => (
-                        <Tag key={tag}>{tag}</Tag>
-                    ))}
-                    {hiddenTagCount > 0 && (
-                        <span className="px-3 py-1 text-xs font-medium text-muted">
-                            +{hiddenTagCount}
-                        </span>
-                    )}
-                </div>
+            <p className="mt-2 text-sm text-muted leading-relaxed">{project.summary}</p>
 
-                <div className="mt-auto">
-                    <ProjectLinks project={project} />
-                </div>
+            <div className="flex flex-wrap gap-1.5 mt-4">
+                {tags.slice(0, MAX_TAGS).map((tag) => (
+                    <Tag key={tag}>{tag}</Tag>
+                ))}
+                {hiddenTagCount > 0 && (
+                    <span className="px-1 py-0.5 text-xs font-medium text-muted">+{hiddenTagCount}</span>
+                )}
             </div>
-        </div>
+
+            <div className="mt-auto pt-5 flex items-center justify-between gap-4">
+                <ProjectLinks project={project} />
+                <span className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-accent">
+                    Details
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+            </div>
+        </article>
     );
 };
+
+// One line in the "More projects" list: the title and summary open the popup.
+const ProjectRow = ({ project, onOpen }) => (
+    <li className="flex items-start gap-3 py-3">
+        <button
+            type="button"
+            onClick={() => onOpen(project)}
+            aria-haspopup="dialog"
+            className="group flex-1 min-w-0 text-left p-0 bg-transparent border-0 rounded-none"
+        >
+            <span className="block font-semibold text-ink group-hover:text-accent transition-colors">
+                {project.title}
+            </span>
+            <span className="block mt-0.5 text-sm text-muted leading-snug">{project.summary}</span>
+        </button>
+        {project.link && (
+            <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} on GitHub`}
+                className="flex-shrink-0 mt-0.5 text-muted hover:text-accent transition-colors"
+            >
+                <Github className="w-4 h-4" />
+            </a>
+        )}
+    </li>
+);
 
 // Full project details in a native <dialog>: Escape, the close button or a
 // click on the backdrop closes it, and focus stays inside while it is open.
@@ -142,7 +150,7 @@ const ProjectModal = ({ project, onClose }) => {
             className="p-0 m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[85vh] rounded-2xl border-0 bg-transparent text-ink backdrop:bg-black/60"
         >
             <div className="bg-surface rounded-2xl shadow-2xl ring-1 ring-line">
-                {SHOW_POPUP_IMAGES && project.image && (
+                {project.image && (
                     <img
                         src={project.image}
                         srcSet={project.imageSrcSet}
@@ -156,10 +164,10 @@ const ProjectModal = ({ project, onClose }) => {
                 <div className="p-6 md:p-8">
                     <div className="flex items-start justify-between gap-4 mb-4">
                         <div>
-                            {project.status && (
-                                <span className="inline-block mb-2 px-3 py-1 text-xs font-semibold bg-accent/10 text-accent rounded-full">
-                                    {project.status}
-                                </span>
+                            {project.badge && (
+                                <div className="mb-2">
+                                    <Badge>{project.badge}</Badge>
+                                </div>
                             )}
                             <h3 id="project-modal-title" className="text-2xl font-bold text-ink">
                                 {project.title}
@@ -175,9 +183,7 @@ const ProjectModal = ({ project, onClose }) => {
                         </button>
                     </div>
 
-                    <p className="text-muted leading-relaxed mb-6">
-                        {project.description}
-                    </p>
+                    <p className="text-muted leading-relaxed mb-6">{project.description}</p>
 
                     <div className="flex flex-wrap gap-2 mb-6">
                         {(project.tags ?? []).map((tag) => (
@@ -193,58 +199,37 @@ const ProjectModal = ({ project, onClose }) => {
 };
 
 const ProjectsSection = memo(() => {
-    const [activeFilter, setActiveFilter] = useState('All');
     const [openProject, setOpenProject] = useState(null);
 
-    const filterCategories = useMemo(() => {
-        const categories = new Set();
-        projectsData.forEach(p => {
-            p.category.forEach(c => categories.add(c));
-        });
-        return ['All', ...Array.from(categories)];
-    }, []);
-
-    const filteredProjects = useMemo(() => {
-        if (activeFilter === 'All') {
-            return projectsData;
-        }
-        return projectsData.filter(project => project.category.includes(activeFilter));
-    }, [activeFilter]);
-
     return (
-        <section
-            id="projects"
-            className="py-20 bg-surface transition-colors duration-200"
-        >
-            <div className="container mx-auto px-4">
+        <section id="projects" className="py-20 bg-surface transition-colors duration-200">
+            <div className="container mx-auto px-4 max-w-7xl">
                 <h2 className="text-4xl font-bold text-center mb-4 text-ink">
-                    My Projects<span className="text-accent">.</span>
+                    Projects<span className="text-accent">.</span>
                 </h2>
                 <p className="text-center text-muted mb-12 max-w-2xl mx-auto">
-                    A collection of projects showcasing my passion for intelligent
-                    systems, AI-driven solutions, and scalable software architecture.
+                    Selected work first, then the rest by area. Open any project for the full write-up.
                 </p>
 
-                <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mb-12">
-                    {filterCategories.map(category => (
-                        <button
-                            key={category}
-                            onClick={() => setActiveFilter(category)}
-                            aria-pressed={activeFilter === category}
-                            className={`px-1 py-2 text-sm md:text-base font-medium rounded-none bg-transparent border-0 border-b-2 transition-colors duration-150 ${
-                                activeFilter === category
-                                    ? 'text-accent border-accent hover:border-accent'
-                                    : 'text-muted border-transparent hover:text-ink hover:border-line'
-                            }`}
-                        >
-                            {category}
-                        </button>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {featuredProjects.map((project) => (
+                        <FeaturedCard key={project.title} project={project} onOpen={setOpenProject} />
                     ))}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr gap-6 max-w-7xl mx-auto">
-                    {filteredProjects.map((project) => (
-                        <ProjectCard key={project.title} project={project} onOpen={setOpenProject} />
+                <h3 className="text-2xl font-bold text-ink mt-20 mb-8 text-center">More projects</h3>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-10">
+                    {groupedProjects.map(({ group, projects }) => (
+                        <div key={group}>
+                            <h4 className="text-xs font-semibold tracking-widest uppercase text-accent pb-2 border-b-2 border-line">
+                                {group}
+                            </h4>
+                            <ul className="divide-y divide-line">
+                                {projects.map((project) => (
+                                    <ProjectRow key={project.title} project={project} onOpen={setOpenProject} />
+                                ))}
+                            </ul>
+                        </div>
                     ))}
                 </div>
             </div>

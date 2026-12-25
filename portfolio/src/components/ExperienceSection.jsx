@@ -9,19 +9,51 @@ const ExperienceSection = memo(() => {
                     Experience<span className="text-accent">.</span>
                 </h2>
                 <div className="max-w-4xl mx-auto space-y-8">
-                    {experienceData.map((exp, index) => (
+                    {experienceData.map((exp) => (
                         <div
-                            key={index}
-                            className="p-8 bg-surface rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+                            key={exp.company}
+                            className="p-8 bg-surface rounded-xl shadow-lg"
                         >
-                            <h3 className="text-2xl font-bold mb-2 text-ink">{exp.title}</h3>
-                            <p className="text-lg text-accent font-medium mb-2">{exp.company}</p>
-                            <p className="text-sm text-muted mb-4">{exp.date}</p>
-                            <ul className="list-disc pl-5 space-y-2 text-muted leading-relaxed marker:text-accent">
-                                {exp.bullets.map((bullet, i) => (
-                                    <li key={i}>{bullet}</li>
+                            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-6">
+                                <h3 className="text-2xl font-bold text-ink">
+                                    {exp.companyLink ? (
+                                        <a
+                                            href={exp.companyLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-ink hover:text-accent transition-colors"
+                                        >
+                                            {exp.company}
+                                        </a>
+                                    ) : (
+                                        exp.company
+                                    )}
+                                    {exp.companyNote && (
+                                        <span className="text-base font-normal text-muted"> · {exp.companyNote}</span>
+                                    )}
+                                </h3>
+                                {exp.location && <p className="text-sm text-muted">{exp.location}</p>}
+                            </div>
+
+                            {/* Roles, newest first; several roles at one company read as a progression. */}
+                            <ol className={exp.roles.length > 1 ? 'relative border-l-2 border-line pl-6 space-y-8' : 'space-y-8'}>
+                                {exp.roles.map((role) => (
+                                    <li key={role.title} className="relative">
+                                        {exp.roles.length > 1 && (
+                                            <span className="absolute -left-[33px] top-2 w-4 h-4 rounded-full bg-accent ring-4 ring-surface" />
+                                        )}
+                                        <p className="text-lg text-accent font-semibold">{role.title}</p>
+                                        <p className="text-sm text-muted">{role.date}</p>
+                                        {role.bullets.length > 0 && (
+                                            <ul className="mt-3 list-disc pl-5 space-y-2 text-muted leading-relaxed marker:text-accent">
+                                                {role.bullets.map((bullet) => (
+                                                    <li key={bullet}>{bullet}</li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </li>
                                 ))}
-                            </ul>
+                            </ol>
                         </div>
                     ))}
                 </div>
